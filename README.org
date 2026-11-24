@@ -1,0 +1,13 @@
+* Dotfiles
+
+My personal configuration for NixOS, macOS, shells, Emacs, and the
+applications I use on both systems.
+
+What's different to most other dotfile repos I see is this is backed by a
+relatively simple =sync.sh= script which symlinks my config in. This allows me
+to just edit those files in place, and then see the change via the normal
+=git=. I prefer this over using something like homemanager.
+
+Otherwise my system state is managed by nix.
+
+Feel free to email me if ya have any questions, or just ask your agent :)
