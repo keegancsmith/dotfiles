@@ -5,6 +5,8 @@ final: prev: rec {
     doCheck = !prev.stdenv.hostPlatform.isDarwin;
   });
 
+  amp-desktop = prev.callPackage ./amp-desktop/package.nix { };
+
   counsel-repo = prev.callPackage ./counsel-repo.nix { };
 
   git-spice = prev.callPackage ./git-spice.nix { };

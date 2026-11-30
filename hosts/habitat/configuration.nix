@@ -207,6 +207,7 @@
       else "sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch"
     ))
     abiword
+    amp-desktop
     avidemux
     btrfs-progs
     bubblewrap
