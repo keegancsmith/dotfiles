@@ -40,11 +40,11 @@
 stdenv.mkDerivation rec {
   pname = "amp-desktop";
   # Bumped by ./update.sh from Amp's apt repository.
-  version = "0.1.29927281";
+  version = "0.1.29936521";
 
   src = fetchurl {
     url = "https://static.ampcode.com/linux/${version}/amp-desktop-${version}-amd64.deb";
-    hash = "sha256-inNuQ90hCnvjyKQAvNInRcMIbcXNmuY+PiqQmc1tJ48=";
+    hash = "sha256-hiaRiicuUiXzWA1iHw38mfqdmgZXulx/VbMgeEF0Un0=";
   };
 
   nativeBuildInputs = [ dpkg autoPatchelfHook makeWrapper wrapGAppsHook3 ];
