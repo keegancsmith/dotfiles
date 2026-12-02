@@ -51,7 +51,6 @@
     tmux
     unzip
     uv
-    watchman
     wget
     zstd
   ]) ++ (with unstablePkgs; [
