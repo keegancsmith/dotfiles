@@ -1,4 +1,4 @@
-{ config, pkgs, nixpkgs, nixpkgs-unstable, lib, ... }: {
+{ config, pkgs, nixpkgs, nixpkgs-unstable, rex, lib, ... }: {
 
   imports = [ ./hardware-configuration.nix ./disk-config.nix ./vm.nix ../../lib/cachix.nix ../../lib/packages.nix ];
 
@@ -245,6 +245,7 @@
     xclip
     xsel
     xss-lock
+    rex.packages.x86_64-linux.default
   ]) ++ (with (import nixpkgs-unstable { system = "x86_64-linux"; config = { allowUnfree = true; }; }); [
     ghostty
     godot
