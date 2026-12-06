@@ -32,6 +32,7 @@
         modules = [
           disko.nixosModules.disko
           kolide-launcher.nixosModules.kolide-launcher
+          attrs.rex.nixosModules.default
           ./hosts/habitat/configuration.nix
           ./lib/work.nix
         ];

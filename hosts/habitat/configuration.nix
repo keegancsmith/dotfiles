@@ -1,4 +1,4 @@
-{ config, pkgs, nixpkgs, nixpkgs-unstable, rex, lib, ... }: {
+{ config, pkgs, nixpkgs, nixpkgs-unstable, lib, ... }: {
 
   imports = [ ./hardware-configuration.nix ./disk-config.nix ./vm.nix ../../lib/cachix.nix ../../lib/packages.nix ];
 
@@ -37,6 +37,9 @@
       # Limit most stuff to tailscale network
       interfaces.tailscale0 = {
         allowedTCPPorts = [
+          # Rex login server over the tailnet
+          7297
+
           # rclone webdav port for org-files <-> beorg
           8780
 
@@ -239,7 +242,6 @@
     xclip
     xsel
     xss-lock
-    rex.packages.x86_64-linux.default
   ]) ++ (with (import nixpkgs-unstable { system = "x86_64-linux"; config = { allowUnfree = true; }; }); [
     ghostty
     godot
@@ -329,6 +331,13 @@
   ];
 
   services.tailscale.enable = true;
+
+  services.rex.loginServer = {
+    enable = true;
+    accounts.keegan.principals = [ "tailscale:keegan.csmith@gmail.com" ];
+    # IPv6 is disabled on this host, so bind only its Tailscale IPv4 address.
+    extraListen = [ "tailnet://100.68.47.17:7297" ];
+  };
 
   services.avahi = {
     enable = true;
