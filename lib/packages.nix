@@ -2,7 +2,7 @@
 
 {
   environment.systemPackages = (with pkgs; [
-    (aspellWithDicts (dicts: with dicts; [ en en-computers ]))
+    (aspellWithDicts (dicts: with dicts; [ en ]))
     bashInteractive
     btop
     cachix

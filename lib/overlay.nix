@@ -17,6 +17,8 @@ final: prev: rec {
 
   qutebrowser-bin = prev.callPackage ./qutebrowser-bin.nix { };
 
+  rofi-pass = prev.callPackage ./rofi-pass.nix { };
+
   # Contains my fix for "rescan directories of messages modified since last scan"
   muchsync = prev.muchsync.overrideAttrs (old: {
     src = prev.fetchFromGitHub {
@@ -33,7 +35,7 @@ final: prev: rec {
     ];
   });
 
-  myEmacs = (prev.emacsPackagesFor prev.emacs30).emacsWithPackages (
+  myEmacs = (prev.emacsPackagesFor prev.emacs).emacsWithPackages (
     epkgs: [ epkgs.vterm epkgs.treesit-grammars.with-all-grammars ]
   );
 
