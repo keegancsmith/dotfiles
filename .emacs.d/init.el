@@ -307,7 +307,7 @@
   ;; can find the right workspace for Go modules outside of VCS.
   (require 'project)
   (defun project-find-go-module (dir)
-    (when-let ((root (locate-dominating-file dir "go.mod")))
+    (when-let* ((root (locate-dominating-file dir "go.mod")))
       (cons 'go-module root)))
   (cl-defmethod project-root ((project (head go-module)))
     (cdr project))
@@ -567,7 +567,7 @@
         found-buffers)
     (dolist (buffer (buffer-list))
       (with-current-buffer buffer
-        (when-let ((project (project-current nil)))
+        (when-let* ((project (project-current nil)))
           (unless (member project projects)
             (push project projects)))))
     (dolist (project (sort projects
