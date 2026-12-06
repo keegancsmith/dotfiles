@@ -1,4 +1,4 @@
-{ config, pkgs, nixpkgs, nixpkgs-unstable, unstablePkgs, lib, ... }:
+{ config, pkgs, nixpkgs, nixpkgs-unstable, unstablePkgs, ... }:
 
 {
   imports = [ ../../lib/cachix.nix ../../lib/packages.nix ];
@@ -14,7 +14,6 @@
     gnupg
     neovim
     pandoc
-  ]) ++ lib.optionals pkgs.stdenv.hostPlatform.isAarch64 (with pkgs; [
     qutebrowser-bin
   ]) ++ (with unstablePkgs; [
     lieer
@@ -73,8 +72,8 @@
     NSAutomaticSpellingCorrectionEnabled = false;
     NSNavPanelExpandedStateForSaveMode = true;
     NSNavPanelExpandedStateForSaveMode2 = true;
-    # New macbooks have notch for camera so no point hiding menubar for them.
-    _HIHideMenuBar = (pkgs.stdenv.hostPlatform.system == "x86_64-darwin");
+    # Keep the menu bar visible on the notched MacBook.
+    _HIHideMenuBar = false;
   };
 
   environment.shells = [ pkgs.bashInteractive ];

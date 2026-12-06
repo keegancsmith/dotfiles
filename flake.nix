@@ -45,16 +45,6 @@
           ./lib/work.nix
         ];
       };
-      darwinConfigurations.cliche = darwin.lib.darwinSystem {
-        system = "x86_64-darwin";
-        specialArgs = specialArgsFor "x86_64-darwin";
-        modules = [ ./hosts/darwin/darwin-configuration.nix ];
-      };
-      darwinConfigurations.real = darwin.lib.darwinSystem {
-        system = "x86_64-darwin";
-        specialArgs = specialArgsFor "x86_64-darwin";
-        modules = [ ./hosts/darwin/darwin-configuration.nix ];
-      };
     } // flake-utils.lib.eachDefaultSystem (system:
       let pkgs = nixpkgs.legacyPackages.${system}; in
       {
