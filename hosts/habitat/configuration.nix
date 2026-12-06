@@ -1,6 +1,6 @@
 { config, pkgs, nixpkgs, nixpkgs-unstable, lib, ... }: {
 
-  imports = [ ./hardware-configuration.nix ./disk-config.nix ./vm.nix ../../lib/cachix.nix ../../lib/packages.nix ];
+  imports = [ ./hardware-configuration.nix ./disk-config.nix ../../lib/cachix.nix ../../lib/packages.nix ];
 
   boot.loader.efi.canTouchEfiVariables = true;
 
