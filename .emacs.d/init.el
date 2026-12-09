@@ -1086,7 +1086,7 @@
 
 (use-package browse-at-remote
   :config
-  (load-file "~/.emacs.d/my-browse-at-remote.el"))
+  (require 'my-browse-at-remote))
 
 (use-package minions
   :config (minions-mode 1))
@@ -1527,7 +1527,5 @@ directory to make multiple eshell windows easier."
 
 (setq custom-file "~/.emacs.d/custom.el")
 (load-file-exists custom-file)
-
-(load-file "~/.emacs.d/my-linear-issues.el")
 
 ;;; init.el ends here

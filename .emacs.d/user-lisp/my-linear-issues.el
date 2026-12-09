@@ -1,4 +1,4 @@
-;;; my-linear-issues.el --- assigned linear issues to org-mode
+;;; my-linear-issues.el --- assigned linear issues to org-mode -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 
@@ -7,6 +7,7 @@
 (require 'auth-source)
 (require 'json)
 (require 'org)
+(require 'seq)
 (require 'url)
 
 (defun my-linear-issues--graphql-request (query)
@@ -36,6 +37,7 @@
        :require '(:secret :host))
       (error "Could not find access token for linear")))
 
+;;;###autoload
 (defun my-linear-issues ()
   ""
   (interactive)
