@@ -1,4 +1,4 @@
-;; init.el --- Initialization file for Emacs
+;; init.el --- Initialization file for Emacs  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 
