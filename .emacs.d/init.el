@@ -35,10 +35,10 @@
   (setenv "LANG" "en_US.UTF-8")
   (setenv "LC_ALL" "en_US.UTF-8"))
 
-;; use cocoa bindings since that is what I am used to.
-(when (eq window-system 'mac)
-  (setq mac-option-modifier 'meta)
-  (setq mac-command-modifier 'super))
+;; Use Cocoa bindings with the NS port provided by Emacs Plus.
+(when (eq system-type 'darwin)
+  (setq ns-option-modifier 'meta
+        ns-command-modifier 'super))
 
 (require 'server)
 (unless (server-running-p)

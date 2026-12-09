@@ -27,14 +27,10 @@
   homebrew.brews = [
     "mpv"
     "pinentry-mac"
-    {
-      name = "emacs-plus@30";
-      args = [ "with-modern-icon" "with-mailutils" "with-imagemagick" ];
-      link = true;
-    }
   ];
   homebrew.casks = [
     "adobe-acrobat-reader"
+    "emacs-plus-app"
     "font-hack"
     "font-iosevka"
     "font-jetbrains-mono"
