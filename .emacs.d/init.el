@@ -141,45 +141,11 @@
 (when window-system
   (global-set-key (kbd "C-x C-c") 'ask-before-closing))
 
-(setq treesit-language-source-alist
-      '((bash "https://github.com/tree-sitter/tree-sitter-bash")
-        (c "https://github.com/tree-sitter/tree-sitter-c")
-        (cmake "https://github.com/uyha/tree-sitter-cmake")
-        (cpp "https://github.com/tree-sitter/tree-sitter-cpp")
-        (css "https://github.com/tree-sitter/tree-sitter-css")
-        (go "https://github.com/tree-sitter/tree-sitter-go")
-        (html "https://github.com/tree-sitter/tree-sitter-html")
-        (javascript "https://github.com/tree-sitter/tree-sitter-javascript" "master" "src")
-        (json "https://github.com/tree-sitter/tree-sitter-json")
-        (python "https://github.com/tree-sitter/tree-sitter-python")
-        (toml "https://github.com/tree-sitter/tree-sitter-toml")
-        (tsx "https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src")
-        (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
-        (yaml "https://github.com/ikatyang/tree-sitter-yaml")))
+(setopt treesit-enabled-modes t
+        treesit-auto-install-grammar 'ask)
 
-(dolist (mapping '((sh-mode . bash-ts-mode)
-                   (c-or-c++-mode . c-or-c++-ts-mode)
-                   (c-mode . c-ts-mode)
-                   (c++-mode . c++-ts-mode)
-                   (cmake-mode . cmake-ts-mode)
-                   (css-mode . css-ts-mode)
-                   (go-mode . go-ts-mode)
-                   (mhtml-mode . html-ts-mode)
-                   (html-mode . html-ts-mode)
-                   (javascript-mode . js-ts-mode)
-                   (js-mode . js-ts-mode)
-                   (js-json-mode . json-ts-mode)
-                   (python-mode . python-ts-mode)
-                   (conf-toml-mode . toml-ts-mode)
-                   (toml-mode . toml-ts-mode)
-                   (typescript-mode . typescript-ts-mode)
-                   (yaml-mode . yaml-ts-mode)))
-  (add-to-list 'major-mode-remap-alist mapping))
-
-;; TypeScript and TSX share a legacy major mode, so remapping alone cannot
-;; select the appropriate native parser.
-(add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode))
-(add-to-list 'auto-mode-alist '("\\.[cm]?ts\\'" . typescript-ts-mode))
+;; Emacs handles .ts and .tsx; also recognize Node's module-specific extensions.
+(add-to-list 'auto-mode-alist '("\\.[cm]ts\\'" . typescript-ts-mode-maybe))
 
 ;; isearch whitespaces means .*
 (setq
@@ -760,13 +726,17 @@
          ("\\.md\\'" . gfm-mode)
          ("\\.mdx\\'" . gfm-mode)
          ("\\.markdown\\'" . markdown-mode))
-  :config
+  :init
+  ;; Markdown has no built-in legacy mode for treesit-enabled-modes to remap.
+  (add-to-list 'major-mode-remap-alist '(markdown-mode . markdown-ts-mode))
+  (add-to-list 'major-mode-remap-alist '(gfm-mode . markdown-ts-mode))
   (defun my-gfm-mode-hook ()
     (visual-line-mode)
     (visual-fill-column-mode)
     (flyspell-mode)
     (setq word-wrap t))
-  (add-hook 'gfm-mode-hook #'my-gfm-mode-hook))
+  (add-hook 'gfm-mode-hook #'my-gfm-mode-hook)
+  (add-hook 'markdown-ts-mode-hook #'my-gfm-mode-hook))
 
 (use-package unfill
   :bind ("M-Q" . unfill-paragraph))
