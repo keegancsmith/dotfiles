@@ -1027,7 +1027,8 @@
 
 (use-package gptel
   :custom
-  (gptel-confirm-tool-calls nil))
+  (gptel-confirm-tool-calls nil)
+  (gptel-api-key #'gptel-api-key-from-auth-source))
 (use-package gptel-agent
   :config (gptel-agent-update))
 
