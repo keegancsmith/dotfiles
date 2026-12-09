@@ -138,14 +138,6 @@
 ;; Disable annoying keys I accidently hit
 (global-unset-key (kbd "C-z"))
 (global-unset-key (kbd "C-x C-z"))
-(defun ask-before-closing ()
-  "Ask whether or not to close, and then close if y was pressed."
-  (interactive)
-  (if (y-or-n-p (format "Are you sure you want to exit Emacs? "))
-      (if (< emacs-major-version 22)
-          (save-buffers-kill-terminal)
-        (save-buffers-kill-emacs))
-    (message "Canceled exit")))
 (when window-system
   (global-set-key (kbd "C-x C-c") 'ask-before-closing))
 
@@ -189,16 +181,6 @@
 (add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.[cm]?ts\\'" . typescript-ts-mode))
 
-(defun my/stefan ()
-  ""
-  (interactive)
-  (insert "Co-authored-by: Stefan Hengl <stefan@sourcegraph.com>"))
-
-(defun my/william ()
-  ""
-  (interactive)
-  (insert "Co-authored-by: William Bezuidenhout <william.bezuidenhout@sourcegraph.com>"))
-
 ;; isearch whitespaces means .*
 (setq
  search-whitespace-regexp ".*?"
@@ -213,11 +195,6 @@
 
 (if (not (string= (system-name) "habitat"))
     (display-battery-mode 1))
-
-(defun my-compile ()
-  "Make it possible to do recompile via a prefix arg"
-  (interactive)
-  (call-interactively (if (equal current-prefix-arg nil) #'compile #'recompile)))
 
 (global-set-key (kbd "C-c C-c") 'my-compile)
 (global-set-key (kbd "C-x C-b") 'ibuffer)
@@ -521,65 +498,6 @@
                '("\\`\\*Embark Collect \\(Live\\|Completions\\)\\*"
                  nil
                  (window-parameters (mode-line-format . none)))))
-
-;; consult version of my counsel-repo elisp.
-(defun consult-project ()
-  "jump to a repo"
-  (interactive)
-  (let* ((default-directory (getenv "HOME")) ; disable TRAMP
-         (dirs (or (parse-colon-path (getenv "SRCPATH"))
-                   '("~/src")))
-         (cmd (string-join (cons "counsel-repo -verbose" dirs) " "))
-         (cands (mapcar (lambda (line) (butlast (split-string line)))
-                        (split-string (shell-command-to-string cmd) "\n")))
-         (repo (completing-read "Find repo: " cands nil t))
-         (path (cadr (assoc repo cands))))
-    (magit-status path)))
-
-(defun consult-project-remote ()
-  "jump to a remote repo"
-  (interactive)
-  (let* ((host (if (string= (system-name) "habitat") "fa.local" "habitat"))
-         (default-directory (concat "/sshx:" host ":"))
-         (cmd "counsel-repo ~/src")
-         (cands (split-string (shell-command-to-string cmd) "\n" t))
-         (repo (completing-read "Find repo: " cands nil t))
-         (path (concat default-directory "src/" repo)))
-    (magit-status path)))
-
-;; consult version of counsel-git. Faster than using consult-find. No need for
-;; the fancy async stuff for the repos I work on. Probably could configure
-;; consult-find-command instead.
-(defun consult-git ()
-  "Find file in the current Git repository."
-  (interactive)
-  (let* ((default-directory (project-root (project-current)))
-         (cmd "git ls-files -z --full-name --")
-         (cands (split-string (shell-command-to-string cmd) "\0" t))
-         (file (completing-read "Find file: " cands nil t)))
-    (find-file file)))
-
-(defun my-project-kill-buffers-all ()
-  "Offer to kill buffers in every open project."
-  (interactive)
-  (require 'project)
-  (let (projects
-        found-buffers)
-    (dolist (buffer (buffer-list))
-      (with-current-buffer buffer
-        (when-let* ((project (project-current nil)))
-          (unless (member project projects)
-            (push project projects)))))
-    (dolist (project (sort projects
-                           (lambda (a b)
-                             (string< (project-name a) (project-name b)))))
-      (let ((buffers (project--buffers-to-kill project)))
-        (when buffers
-          (setq found-buffers t)
-          (with-current-buffer (car buffers)
-            (project-kill-buffers)))))
-    (unless found-buffers
-      (message "No project buffers to kill"))))
 
 (use-package consult
   :demand t
@@ -1032,39 +950,11 @@
 (use-package gptel-agent
   :config (gptel-agent-update))
 
-(defun my-sql-postgres ()
-  "Connect to postgres based on envvars"
-  (interactive)
-  (let ((sql-server (getenv "PGHOST"))
-        (sql-user (getenv "PGUSER"))
-        (sql-port (string-to-number (or (getenv "PGPORT") "5432")))
-        (sql-database (getenv "PGDATABASE")))
-    (call-interactively #'sql-postgres)))
-
 ;; (use-package paredit
 ;;   :diminish paredit-mode
 ;;   :config
 ;;   (add-hook 'emacs-lisp-mode-hook #'paredit-mode)
 ;;   (add-hook 'lisp-interaction-mode-hook #'paredit-mode))
-
-;; from https://www.bennee.com/~alex/blog/2020/12/14/magit-file-dispatch/
-(defun my-magit-dispatch (&optional prefix)
-  (interactive "P")
-  (if (or prefix
-          (not (buffer-file-name))
-          (not (functionp 'magit-file-dispatch)))
-      (magit-status)
-    (magit-file-dispatch)))
-
-(defun my-magit-clone-default-directory (repo)
-  "Lay out clones under ~/src."
-  (if (string-match
-       (rx "git@github.com:"
-           (submatch (+? anything) "/")
-           (+? anything))
-       repo)
-      (expand-file-name (concat "~/src/github.com/" (match-string 1 repo)))
-    default-directory))
 
 (use-package magit
   :bind (("C-x g" . my-magit-dispatch))
@@ -1072,9 +962,6 @@
   (magit-auto-revert-mode nil)
   (magit-clone-default-directory #'my-magit-clone-default-directory)
   :config
-  (defun my-git-commit-mode-hook ()
-    "sets fill-column to the suggested git convention."
-    (setq fill-column 72))
   (add-hook 'git-commit-mode-hook #'my-git-commit-mode-hook))
 
 (use-package difftastic
@@ -1387,13 +1274,6 @@
   (add-to-list 'bongo-audio-file-name-extensions "opus")
   :commands (bongo))
 
-(defun k/kill-word-or-region ()
-  "kills region if region is active otherwise kills word"
-  (interactive)
-  (if (use-region-p)
-      (call-interactively #'kill-region)
-    (call-interactively #'backward-kill-word)))
-
 (global-set-key (kbd "C-w") 'k/kill-word-or-region)
 
 (use-package expand-region
@@ -1489,29 +1369,6 @@
            (not (file-exists-p (expand-file-name name package-user-dir))))
       (package-vc-install-from-checkout dir name))))
 
-
-(defun my-open-in-vscode ()
-  "Open the current buffer in Visual Studio Code."
-  (interactive)
-  (start-process "code" nil "code" "--goto" (format "%s:%d" (buffer-file-name) (line-number-at-pos))))
-
-(defun eshell-here ()
-  "Opens up a new shell in the directory associated with the
-current buffer's file. The eshell is renamed to match that
-directory to make multiple eshell windows easier."
-  (interactive)
-  (let* ((parent (if (buffer-file-name)
-                     (file-name-directory (buffer-file-name))
-                   default-directory))
-         (height (/ (window-total-height) 3))
-         (name   (car (last (split-string parent "/" t)))))
-    (split-window-vertically (- height))
-    (other-window 1)
-    (eshell "new")
-    (rename-buffer (concat "*eshell: " name "*"))
-
-    (insert (concat "ls"))
-    (eshell-send-input)))
 
 (global-set-key (kbd "C-!") 'eshell-here)
 
