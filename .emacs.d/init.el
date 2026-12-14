@@ -924,11 +924,27 @@
      (format "https://sourcegraph.sourcegraph.com/changesets/gh/sourcegraph/sourcegraph/%s"
              (match-string 1 url)))))
 
+(defun my-browse-url-rex-p (_url)
+  "Return non-nil when the selected frame is a Rex terminal."
+  (and (not (display-graphic-p))
+       (getenv "REX_BLOCK" (selected-frame))))
+
+(defun my-browse-url-rex (url &optional _new-window)
+  "Open URL on the Rex client showing the selected frame."
+  (let ((process-environment (copy-sequence process-environment)))
+    (setenv "REX_BLOCK" (getenv "REX_BLOCK" (selected-frame)))
+    (when-let* ((server (getenv "REX_SERVER" (selected-frame))))
+      (setenv "REX_SERVER" server))
+    (start-process "rex-open" nil "rex" "open" url)))
+(function-put 'my-browse-url-rex 'browse-url-browser-kind 'external)
+
 ;; I always open URLs without taking focus from emacs.
 (setq browse-url-handlers
       `(
         ;; Open sourcegraph PRs in sourcegraph
         (,my-sourcegraph-pr-url-regexp . my-browse-sourcegraph-pr)
+        ;; if in rex use rex to correctly open url on client
+        (my-browse-url-rex-p . my-browse-url-rex)
         ;; Youtube works better in Chrome
         ("https:\\/\\/www\\.youtu\\.*be." . browse-url-background-chrome)
         ;; Work URLs which require Okta (so Chrome)
