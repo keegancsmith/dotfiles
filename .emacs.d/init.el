@@ -266,15 +266,6 @@
                                                          (?c "Constant"  font-lock-constant-face)
                                                          (?v "Variable"  font-lock-variable-name-face)))))))
 
-;; GO111MODULE=on go get github.com/davidrjenni/reftools/cmd/fillstruct
-(use-package go-fill-struct
-  :after go-mode
-  :bind ((:map go-mode-map
-               ("C-c C-o f" . go-fill-struct))
-         (:map go-ts-mode-map
-               ("C-c C-o f" . go-fill-struct)))
-  :commands (go-fill-struct))
-
 (use-package eglot
   :commands (eglot eglot-ensure)
   :custom
@@ -917,7 +908,7 @@
       (opt (any "?#") (* anything))
       string-end))
 
-(defun my-browse-sourcegraph-pr (url &optional new-window)
+(defun my-browse-sourcegraph-pr (url &optional _new-window)
   "Open the Sourcegraph changeset corresponding to GitHub PR URL."
   (when (string-match my-sourcegraph-pr-url-regexp url)
     (browse-url-background-chrome
@@ -959,16 +950,14 @@
         ;; Default browser for everything else.
         ("." . browse-url-background)))
 
-(defun browse-url-mpv (url &optional single)
+(defun browse-url-mpv (url &optional _new-window)
   (let ((process-connection-type nil))
-        (start-process "mpv" "mpv" "mpv" url)))
+    (start-process "mpv" "mpv" "mpv" url)))
 
-(defun browse-url-background (url &optional single)
-  (if (and (string= system-type "darwin") nil) ;; disabled since it is currently broken
-      (start-process "open" nil "open" "-b" "org.qutebrowser.qutebrowser" "-g" url)
-    (start-process "qutebrowser" nil "qutebrowser" url)))
+(defun browse-url-background (url &optional _new-window)
+  (start-process "qutebrowser" nil "qutebrowser" url))
 
-(defun browse-url-background-chrome (url &optional single)
+(defun browse-url-background-chrome (url &optional _new-window)
   (if (string= system-type "darwin")
       (start-process "open" nil "open" "-b" "com.google.chrome" "-g" url)
     (start-process "google-chrome-stable" nil "google-chrome-stable" url)))
@@ -1115,22 +1104,6 @@
 (use-package xdg-launcher
   :if (string= (system-name) "habitat")
   :vc (:url "https://github.com/emacs-exwm/xdg-launcher"))
-
-(defun my-vc-github-local-checkout (name repo)
-  "helper for package-vc-install-from-checkout"
-  (let ((dir (expand-file-name repo "~/src/github.com/")))
-    (when (and
-           (file-directory-p dir)
-           (not (file-exists-p (expand-file-name name package-user-dir))))
-      (package-vc-install-from-checkout dir name))))
-
-
-(global-set-key (kbd "C-!") 'eshell-here)
-
-(defun eshell/x ()
-  (insert "exit")
-  (eshell-send-input)
-  (delete-window))
 
 (defun load-file-exists (file)
   "Load the Lisp file named FILE if it exists."
