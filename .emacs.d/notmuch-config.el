@@ -112,10 +112,14 @@
 (define-key notmuch-hello-mode-map (kbd "G") #'my-notmuch-send-poll-and-refresh-this-buffer)
 
 (defun my-notmuch-show-browse ()
-  "Browse to the last URL in a thread. Useful for GitHub notifications."
+  "Browse to the last GitHub issue or pull request URL in a thread."
   (interactive)
-  (let* ((urls (notmuch-show--gather-urls))
-         (url (car (last urls))))
+  (let (url)
+    (dolist (candidate (notmuch-show--gather-urls))
+      ;; Keep this filter in sync with bin/notmuch-github.
+      (when (string-match-p "\\`https://github\\.com/[^/]*/[^/]*/\\(issues\\|pull\\)/[0-9]+"
+                            candidate)
+        (setq url candidate)))
     (if url (progn
               (browse-url url)
               (message "Visited %s" url))
@@ -124,7 +128,7 @@
       nil)))
 
 (defun my-notmuch-search-browse ()
-  "Browse to the last URL in a thread. Useful for GitHub notifications."
+  "Browse to the last GitHub issue or pull request URL in a thread."
   (interactive)
   (when (save-window-excursion
           (notmuch-search-show-thread)
@@ -132,7 +136,7 @@
     (notmuch-search-archive-thread)))
 
 (defun my-notmuch-tree-browse ()
-  "Browse to the last URL in a thread. Useful for GitHub notifications."
+  "Browse to the last GitHub issue or pull request URL in a thread."
   (interactive)
   (when (save-window-excursion
           (notmuch-tree-show-message-out)
