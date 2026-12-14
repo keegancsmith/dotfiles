@@ -11,6 +11,7 @@
     flake-utils.url = "github:numtide/flake-utils";
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     rex.inputs.nixpkgs.follows = "nixpkgs";
+    rex-rune.url = "github:shuv1337/rex-rune";
   };
   outputs = { self, nixpkgs, nixpkgs-unstable, darwin, disko, kolide-launcher, flake-utils, ... }@attrs:
     let
@@ -33,6 +34,9 @@
           disko.nixosModules.disko
           kolide-launcher.nixosModules.kolide-launcher
           attrs.rex.nixosModules.default
+          ({ pkgs, ... }: {
+            environment.systemPackages = [ attrs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+          })
           ./hosts/habitat/configuration.nix
           ./lib/work.nix
         ];
