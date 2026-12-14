@@ -161,6 +161,7 @@ bar {
 # luckily seems to just float the "meeting loading" and the zoom
 # notifications.
 for_window [title="^zoom$"] floating enable
+no_focus [class="^zoom$" title="^zoom$"]
 
 # float the zoom annotation toolbar popover (otherwise i3 tiles it and the
 # meeting layout goes haywire)
