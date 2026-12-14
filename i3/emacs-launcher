@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+exec emacsclient -cF '((visibility . nil)
+                       (name . "emacs-launcher")
+                       (minibuffer . only)
+                       (internal-border-width . 5)
+                       (tooltip-mode -1)
+                       (font . "JetBrains Mono-12"))' \
+    -e '(let ((launcher (selected-frame)))
+          (unwind-protect (xdg-launcher-run-app)
+            (when (frame-live-p launcher)
+              (delete-frame launcher))))'

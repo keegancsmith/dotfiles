@@ -26,8 +26,9 @@ bindsym $mod+Return exec kitty
 # kill focused window
 bindsym $mod+Shift+q kill
 
-# rofi
-bindsym $mod+d exec "rofi -modi combi -combi-modi window,drun,run -show combi"
+# Application launcher
+bindsym $mod+d exec --no-startup-id ~/.config/i3/emacs-launcher
+for_window [class="^Emacs$" instance="^emacs-launcher$"] floating enable, move position center
 
 # rofi-pass
 bindsym $mod+p exec "rofi-pass --last-used"

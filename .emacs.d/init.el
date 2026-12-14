@@ -1112,6 +1112,10 @@
   :config
   (winpulse-mode +1))
 
+(use-package xdg-launcher
+  :if (string= (system-name) "habitat")
+  :vc (:url "https://github.com/emacs-exwm/xdg-launcher"))
+
 (defun my-vc-github-local-checkout (name repo)
   "helper for package-vc-install-from-checkout"
   (let ((dir (expand-file-name repo "~/src/github.com/")))
