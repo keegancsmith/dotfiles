@@ -372,13 +372,15 @@
     gid = 193;
   };
 
+  # Keep library scans from seeing an empty media directory if the HDD fails to mount.
+  systemd.services.jellyfin.unitConfig.RequiresMountsFor = [ "/var/lib/plex" ];
   services.jellyfin = {
     enable = true;
     openFirewall = true;
     user = "plex";
     group = "plex";
-    dataDir = "/var/lib/plex/jellyfin";
-    cacheDir = "/var/lib/plex/jellyfin-cache";
+    dataDir = "/var/lib/jellyfin";
+    cacheDir = "/var/cache/jellyfin";
   };
 
   services.kolide-launcher.enable = true;
@@ -415,26 +417,28 @@
         rpc-host-whitelist = "habitat,habitat.local";
       };
     };
+    systemd.services.sonarr.unitConfig.RequiresMountsFor = [ "/var/lib/plex" ];
     services.sonarr = {
       enable = true;
       openFirewall = true;
       user = "plex";
       group = "plex";
-      dataDir = "/var/lib/plex/.config/NzbDrone";
+      dataDir = "/var/lib/sonarr";
     };
+    systemd.services.radarr.unitConfig.RequiresMountsFor = [ "/var/lib/plex" ];
     services.radarr = {
       enable = true;
       openFirewall = true;
       user = "plex";
       group = "plex";
-      dataDir = "/var/lib/plex/.config/Radarr";
+      dataDir = "/var/lib/radarr";
     };
     services.jackett = {
       enable = true;
       openFirewall = true;
       user = "plex";
       group = "plex";
-      dataDir = "/var/lib/plex/.config/Jackett";
+      dataDir = "/var/lib/jackett";
     };
   };
 
